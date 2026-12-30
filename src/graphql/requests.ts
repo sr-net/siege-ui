@@ -1,23 +1,23 @@
+import { print } from "@0no-co/graphql.web"
+import type { TadaDocumentNode, VariablesOf } from "gql.tada"
 import { onMounted, onUnmounted, reactive, ref, toRefs } from "vue"
 
 import { getShortIdFromUrl, localStorageRef } from "@/utils"
 
 import {
-  Gamemode,
-  type LikeStratMutation,
-  type LikeStratMutationVariables,
-  type StratQuery,
-  type StratQueryVariables,
-  type UnlikeStratMutation,
-  type UnlikeStratMutationVariables,
-} from "./generated"
-import likeQuery from "./like-strat.graphql?raw"
-import stratQuery from "./strat.graphql?raw"
-import unlikeQuery from "./unlike-strat.graphql?raw"
+  type Gamemode,
+  likeMutation,
+  type Strat,
+  stratQuery,
+  unlikeMutation,
+} from "./operations"
 
 export type Team = "atk" | "def"
 
-const postGraphql = async <R, V>(query: string, variables: V) => {
+const postGraphql = async <R, V>(
+  document: TadaDocumentNode<R, V>,
+  variables: NoInfer<V>,
+) => {
   const response = await fetch("https://siege.stratroulette.net/graphql", {
     credentials: "include",
     method: "POST",
@@ -25,43 +25,41 @@ const postGraphql = async <R, V>(query: string, variables: V) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      query,
+      query: print(document),
       variables,
     }),
   })
 
-  return (await response.json()) as { data?: R }
+  const { data } = (await response.json()) as { data?: R }
+  return data
 }
 
-export const randomStratQuery = async (variables: StratQueryVariables) => {
-  const result = await postGraphql<StratQuery, StratQueryVariables>(stratQuery, variables)
-
-  return result.data?.strat
+export const randomStratQuery = async (variables: VariablesOf<typeof stratQuery>) => {
+  const data = await postGraphql(stratQuery, variables)
+  return data?.strat
 }
 
-export const toggleLikeMutation = async <B extends boolean>(
-  liked: B,
-  variables: LikeStratMutationVariables | UnlikeStratMutationVariables,
+export const toggleLikeMutation = async (
+  liked: boolean,
+  variables: VariablesOf<typeof likeMutation>,
 ) => {
-  const result = await postGraphql<
-    LikeStratMutation | UnlikeStratMutation,
-    typeof variables
-  >(liked ? unlikeQuery : likeQuery, variables)
+  if (liked) {
+    const data = await postGraphql(unlikeMutation, variables)
+    return data?.unlikeStrat
+  }
 
-  return (
-    (result.data as LikeStratMutation)?.likeStrat ??
-    (result.data as UnlikeStratMutation)?.unlikeStrat
-  )
+  const data = await postGraphql(likeMutation, variables)
+  return data?.likeStrat
 }
 
 export const useStrat = () => {
-  const gamemode = localStorageRef("gamemode", Gamemode.Hostage)
+  const gamemode = localStorageRef("gamemode", "HOSTAGE")
   const exclude = localStorageRef("exclude", [] as number[])
 
   const state = reactive({
     initiated: ref(false),
     shortId: ref(getShortIdFromUrl(location.href)),
-    strat: ref<Partial<StratQuery["strat"]>>({
+    strat: ref<Partial<Strat> | null>({
       title: "Select a team to begin!",
     }),
     loading: ref(false),
@@ -107,11 +105,9 @@ export const useStrat = () => {
   }
 
   const toggleLiked = async () => {
-    if (state.strat == null) return null
+    if (state.strat?.uuid == null || state.strat.liked == null) return
 
-    const result = await toggleLikeMutation(state.strat.liked!, {
-      uuid: state.strat.uuid!,
-    })
+    const result = await toggleLikeMutation(state.strat.liked, { uuid: state.strat.uuid })
 
     state.strat = {
       ...state.strat,

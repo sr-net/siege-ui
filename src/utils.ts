@@ -1,6 +1,6 @@
 import { ref, watch } from "vue"
 
-import type { Gamemode } from "@/graphql/generated"
+import type { Gamemode } from "@/graphql/operations"
 
 type LocalStorage = {
   gamemode: Gamemode

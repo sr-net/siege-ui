@@ -3,12 +3,25 @@
   "compilerOptions": {
     "lib": ["esnext", "dom"],
     "types": ["vite/client"],
+    "plugins": [
+      {
+        "name": "gql.tada/ts-plugin",
+        "schema": "./schema.graphql",
+        "tadaOutputLocation": "./src/graphql/graphql-env.d.ts"
+      }
+    ],
 
-    "baseUrl": "./src",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"]
     }
   },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "options": { "target": 3.6, "vapor": true }
+    }
+  ],
   "include": ["./src/**/*.ts", "./src/**/*.vue", "./index.d.ts"],
   "exclude": ["node_modules"]
 }

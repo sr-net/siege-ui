@@ -25,7 +25,7 @@
         href="https://github.com/sr-net"
         target="_blank"
         rel="noopener"
-        aria-description="Link to GitHub Source"
+        aria-label="Source code on GitHub"
         v-html="githubLogo"
       />
     </div>

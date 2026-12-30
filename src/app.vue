@@ -31,7 +31,7 @@
 </template>
 
 <script vapor setup lang="ts">
-import { defineAsyncComponent, watch } from "vue"
+import { defineVaporAsyncComponent, watch } from "vue"
 
 import bgImage from "./assets/bg-opacity.webp"
 import Buttons from "./components/buttons.vue"
@@ -43,7 +43,7 @@ import Title from "./components/title.vue"
 import { useStrat } from "./graphql/requests"
 import { getHoliday } from "./holidays"
 
-const Christmas = defineAsyncComponent(() => import("./components/christmas.vue"))
+const Christmas = defineVaporAsyncComponent(() => import("./components/christmas.vue"))
 
 const {
   initiated,

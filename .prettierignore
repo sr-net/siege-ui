@@ -1,1 +1,3 @@
-pnpm-lock.yaml
+upm.lock
+schema.graphql
+src/graphql/graphql-env.d.ts

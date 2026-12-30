@@ -1,12 +1,21 @@
 <template>
   <div class="info-container" :class="{ loading, hide: author == null }">
-    <div class="short-id" title="Click to copy link!" @click="copyLink">
-      #{{ shortId }}
+    <div class="short-id">
+      <button
+        type="button"
+        title="Copy link"
+        :aria-label="`Copy link to #${shortId}`"
+        :disabled="loading || shortId == null"
+        @click="copyLink"
+      >
+        #{{ shortId }}
+      </button>
+      <span role="status">{{ copyStatus }}</span>
     </div>
 
     <div v-if="author != null" class="author">
       <a :href="author.url ?? undefined" target="_blank" rel="noopener">
-        <span class="type" v-html="authorImage" />
+        <span class="type" v-html="authorIcons[author.type]" />
         {{ prefix }}{{ author.name }}
       </a>
     </div>
@@ -16,10 +25,9 @@
 </template>
 
 <script vapor setup lang="ts">
-import copy from "clipboard-copy"
-import { computed } from "vue"
+import { computed, onUnmounted, shallowRef, watch } from "vue"
 
-import { AuthorType, type Strat } from "@/graphql/generated.ts"
+import type { Strat } from "@/graphql/operations"
 
 import nameIcon from "../assets/name.svg?raw"
 import redditIcon from "../assets/reddit.svg?raw"
@@ -33,20 +41,35 @@ const props = defineProps<{
   score?: number | null
 }>()
 
-const prefix = computed(() => (props.author?.type === AuthorType.Reddit ? "/u/" : ""))
+const prefix = computed(() => (props.author?.type === "REDDIT" ? "/u/" : ""))
 
-const authorImage = computed(() =>
-  props.author?.type === AuthorType.Reddit
-    ? redditIcon
-    : props.author?.type === AuthorType.Twitch
-      ? twitchIcon
-      : props.author?.type === AuthorType.Youtube
-        ? youtubeIcon
-        : nameIcon,
-)
+const authorIcons = {
+  NAME: nameIcon,
+  REDDIT: redditIcon,
+  TWITCH: twitchIcon,
+  YOUTUBE: youtubeIcon,
+} satisfies Record<Strat["author"]["type"], string>
 
-const copyLink = () => {
-  void copy(location.href)
+const copyStatus = shallowRef("")
+let resetTimer: number | undefined
+
+const resetStatus = () => {
+  window.clearTimeout(resetTimer)
+  copyStatus.value = ""
+}
+
+watch(() => props.shortId, resetStatus)
+onUnmounted(resetStatus)
+
+const copyLink = async () => {
+  resetStatus()
+  try {
+    await navigator.clipboard.writeText(location.href)
+    copyStatus.value = "Copied!"
+  } catch {
+    copyStatus.value = "Failed"
+  }
+  resetTimer = window.setTimeout(resetStatus, 2000)
 }
 </script>
 
@@ -130,7 +153,31 @@ const copyLink = () => {
     }
 
     &.short-id {
-      cursor: pointer;
+      position: relative;
+
+      button {
+        background: none;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        letter-spacing: inherit;
+        margin: -3px 0;
+        min-height: 24px;
+        min-width: 24px;
+        padding: 0;
+
+        &:focus-visible {
+          outline: 1px solid currentColor;
+        }
+      }
+
+      [role="status"]:not(:empty) {
+        position: absolute;
+        inset: 0;
+        background: theme.$bg100;
+        pointer-events: none;
+      }
     }
 
     &.hidden {

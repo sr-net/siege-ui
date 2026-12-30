@@ -1,7 +1,5 @@
-import { createVaporApp, type VaporComponent } from "vue"
+import { createVaporApp } from "vue"
 
 import App from "./app.vue"
 
-const app = createVaporApp(App as VaporComponent)
-
-app.mount("#app")
+createVaporApp(App).mount("#app")

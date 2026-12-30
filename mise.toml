@@ -1,2 +1,5 @@
 [tools]
-node = "24"
+arbitre = "3"
+node = "26"
+"npm:upm" = "1.5"
+shellcheck = "0.12"

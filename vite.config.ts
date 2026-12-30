@@ -1,17 +1,11 @@
 import vue from "@vitejs/plugin-vue"
 import { defineConfig } from "vite"
-import tsconfig from "vite-tsconfig-paths"
 
 // https://vitejs.dev/config
 export default defineConfig({
-  experimental: { enableNativePlugin: true },
+  resolve: { tsconfigPaths: true },
 
   server: { port: 3001 },
 
-  plugins: [
-    vue(),
-    tsconfig({
-      loose: true,
-    }),
-  ],
+  plugins: [vue({ features: { vapor: true, optionsAPI: false } })],
 })

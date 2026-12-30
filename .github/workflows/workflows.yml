@@ -1,0 +1,36 @@
+name: workflows
+
+on:
+  push:
+    branches: [master]
+    paths: [.github/workflows/*, mise.toml]
+  pull_request:
+    paths: [.github/workflows/*, mise.toml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-workflows:
+    name: Lint workflows
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install Arbitre and ShellCheck
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
+        with:
+          install_args: arbitre shellcheck
+          cache: true
+
+      - name: Lint workflows
+        run: arbitre --format github

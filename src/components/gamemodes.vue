@@ -1,34 +1,32 @@
 <template>
   <div class="gamemodes-container">
     <button
-      v-for="gm in Object.values(Gamemode)"
+      v-for="(icon, gm) in gamemodeIcons"
       :key="gm"
       class="gamemode"
       :class="{ selected: gm === selected }"
       :title="gm"
-      @click="setSelected(gm)"
-      v-html="gamemodeIcons[gm]"
+      @click="emit('update', gm)"
+      v-html="icon"
     />
   </div>
 </template>
 
 <script vapor setup lang="ts">
-import { Gamemode } from "@/graphql/generated"
+import type { Gamemode } from "@/graphql/operations"
 
 import bombsIcon from "../assets/bombs.svg?raw"
 import captureIcon from "../assets/capture_areas.svg?raw"
 import hostageIcon from "../assets/hostage.svg?raw"
 
-defineProps<{ selected: string | null | undefined }>()
+defineProps<{ selected: Gamemode | null | undefined }>()
 const emit = defineEmits<{ update: [Gamemode] }>()
 
 const gamemodeIcons = {
-  [Gamemode.Bombs]: bombsIcon,
-  [Gamemode.CaptureAreas]: captureIcon,
-  [Gamemode.Hostage]: hostageIcon,
-} as const
-
-const setSelected = (gamemode: Gamemode) => emit("update", gamemode)
+  BOMBS: bombsIcon,
+  CAPTURE_AREAS: captureIcon,
+  HOSTAGE: hostageIcon,
+} satisfies Record<Gamemode, string>
 </script>
 
 <style scoped lang="scss">

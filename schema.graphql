@@ -1,0 +1,53 @@
+type Strat {
+  uuid: ID!
+  shortId: Int!
+  title: String!
+  description: String!
+  atk: Boolean!
+  def: Boolean!
+  gamemodes: [Gamemode!]!
+  author: Author!
+  score: Int!
+  submission: Boolean!
+  acceptedAt: DateTime
+  liked: Boolean!
+}
+
+enum Gamemode {
+  BOMBS
+  HOSTAGE
+  CAPTURE_AREAS
+}
+
+type Author {
+  name: String!
+  type: AuthorType!
+  url: String
+}
+
+enum AuthorType {
+  NAME
+  YOUTUBE
+  TWITCH
+  REDDIT
+}
+
+"""
+The javascript `Date` as string. Type represents date and time as the ISO Date string.
+"""
+scalar DateTime
+
+type Query {
+  strat(shortId: Int, uuid: ID, atk: Boolean, def: Boolean, excludeShortIds: [Int!], gamemode: Gamemode, random: Boolean): Strat
+  strats(shortId: Int, uuid: ID, atk: Boolean, def: Boolean, excludeShortIds: [Int!], gamemode: Gamemode, page: Int!): StratPage!
+}
+
+type StratPage {
+  items: [Strat!]!
+  lastPage: Int!
+}
+
+type Mutation {
+  likeStrat(uuid: ID!): Strat
+  unlikeStrat(uuid: ID!): Strat
+}
