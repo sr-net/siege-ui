@@ -1,9 +1,22 @@
-import { graphql, type ResultOf, type VariablesOf } from "gql.tada"
+import type {
+  DocumentDecoration,
+  graphql as gqlTada,
+  ResultOf,
+  VariablesOf,
+} from "gql.tada"
 
 declare module "gql.tada" {
   interface setupSchema {
     scalars: { DateTime: string }
   }
+}
+
+export type Operation<Result, Variables> = string & DocumentDecoration<Result, Variables>
+
+const graphql = <Source extends string>(source: Source) => {
+  const infer = (parse: typeof gqlTada) => parse(source)
+  type Document = ReturnType<typeof infer>
+  return source as Operation<ResultOf<Document>, VariablesOf<Document>>
 }
 
 export const stratQuery = graphql(`

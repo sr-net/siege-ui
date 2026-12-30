@@ -1,5 +1,4 @@
-import { print } from "@0no-co/graphql.web"
-import type { TadaDocumentNode, VariablesOf } from "gql.tada"
+import type { VariablesOf } from "gql.tada"
 import { onMounted, onUnmounted, reactive, ref, toRefs } from "vue"
 
 import { getShortIdFromUrl, localStorageRef } from "@/utils"
@@ -7,6 +6,7 @@ import { getShortIdFromUrl, localStorageRef } from "@/utils"
 import {
   type Gamemode,
   likeMutation,
+  type Operation,
   type Strat,
   stratQuery,
   unlikeMutation,
@@ -14,20 +14,14 @@ import {
 
 export type Team = "atk" | "def"
 
-const postGraphql = async <R, V>(
-  document: TadaDocumentNode<R, V>,
-  variables: NoInfer<V>,
-) => {
+const postGraphql = async <R, V>(query: Operation<R, V>, variables: NoInfer<V>) => {
   const response = await fetch("https://siege.stratroulette.net/graphql", {
     credentials: "include",
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      query: print(document),
-      variables,
-    }),
+    body: JSON.stringify({ query, variables }),
   })
 
   const { data } = (await response.json()) as { data?: R }
